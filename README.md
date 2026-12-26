@@ -1,0 +1,68 @@
+<p align="center">
+  <img src="assets/logo.png" alt="ResSnap logo" width="128">
+</p>
+
+<h1 align="center">ResSnap</h1>
+
+<p align="center">
+  Basculer entre deux réglages d'écran (résolution et Hz) avec un raccourci clavier.
+  <br>
+  <strong>Français</strong> · <a href="README.en.md">English</a>
+</p>
+
+---
+
+**ResSnap** est un petit outil communautaire Windows pour passer d'un réglage d'écran à un autre en un raccourci clavier (par exemple 1920 × 1080 @ 400 Hz ↔ 1440 × 1080 @ 360 Hz).
+
+Fait par **Razzia**.
+
+## Fonctions
+
+- Deux profils : **A** (résolution et fréquence actuelles de l'écran) et **B** (écran, résolution et fréquence choisis).
+- Raccourci clavier global (par défaut `F8`), modifiable, actif en jeu et en arrière-plan.
+- Retour automatique vers A après N secondes si B n'est pas confirmé (`Échap` / `Entrée`), ou à la fermeture de l'app.
+- Détection automatique des écrans et des modes réellement supportés.
+- Interface sombre, icône dans la zone de notification, réduction vers l'icône cachée.
+- Démarrage avec Windows (option décochable).
+- Réglages gardés en mémoire dans `%APPDATA%\ResSnap\settings.ini`.
+
+## Utilisation
+
+1. Télécharge `ResSnap.exe` dans la page **Releases**.
+2. Lance-le. Windows peut afficher un avertissement SmartScreen car l'exe n'est pas signé : clique sur **Informations complémentaires** puis **Exécuter quand même**.
+3. Choisis le profil B (écran, résolution, fréquence) et, si besoin, change le raccourci.
+4. Appuie sur le raccourci : l'écran passe sur B. Confirme pour garder B, ou laisse le délai revenir sur A.
+
+Aucune installation, aucun pilote, aucune connexion réseau. L'app n'écrit que ses propres réglages et la clé de démarrage Windows.
+
+## Anti-triche
+
+ResSnap utilise uniquement des fonctions publiques de Windows : changement de résolution (`ChangeDisplaySettingsEx`), raccourci global (`RegisterHotKey`) et lecture du clavier pendant la saisie d'une touche. Il n'écrit pas dans les jeux, ne lit pas leur mémoire, n'injecte rien et n'envoie aucune entrée.
+
+## Compilation
+
+Le code est en C# 5 (WinForms, .NET Framework 4), sans dépendance externe. Il se compile avec le `csc.exe` intégré à Windows :
+
+```bash
+bash tools/build.sh
+```
+
+Le résultat est `dist/ResSnap.exe`.
+
+## Structure du projet
+
+| Fichier | Rôle |
+|---|---|
+| `src/Program.cs` | Point d'entrée et infos de l'exe |
+| `src/Native.cs` | Appels Windows (écrans, modes, raccourci, clavier, registre) |
+| `src/Settings.cs` | Sauvegarde des réglages et démarrage avec Windows |
+| `src/MainForm.cs` | Fenêtre, contrôles, icône de notification |
+| `src/MainForm.Logic.cs` | Logique A ↔ B, confirmation, raccourci |
+| `src/Controls.cs`, `src/FlatCombo.cs` | Thème et contrôles dessinés à la main |
+| `src/Overlay.cs` | Fenêtre de confirmation |
+| `src/app.manifest` | Déclaration DPI |
+| `tools/` | Script de compilation et génération de l'icône |
+
+## Licence
+
+MIT — voir [LICENSE](LICENSE).
