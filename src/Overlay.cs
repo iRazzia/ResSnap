@@ -76,8 +76,16 @@ namespace ResSnap
             if (seconds != s) { seconds = s; Invalidate(); }
         }
 
+        public void ApplyLanguage()
+        {
+            btnKeep.Text = Lang.T("ov_keep");
+            btnRevert.Text = Lang.T("ov_revert");
+            Invalidate(true);
+        }
+
         public void ShowOverlay(Form owner)
         {
+            ApplyLanguage();
             Rectangle b = Screen.PrimaryScreen.Bounds;
             Location = new Point(b.X + (b.Width - Width) / 2, b.Y + (b.Height - Height) / 2);
             if (!Visible) Show(owner);
@@ -94,9 +102,9 @@ namespace ResSnap
             using (GraphicsPath p = Draw.Round(r, Ui.PF(14)))
             using (Pen pen = new Pen(Theme.Accent, 1.8f)) g.DrawPath(pen, p);
 
-            TextRenderer.DrawText(g, "Profil B appliqué", fTitle, new Point(Ui.P(24), Ui.P(16)), Theme.Text, TextFormatFlags.NoPadding);
-            TextRenderer.DrawText(g, "Retour automatique à A dans " + seconds + " s", fBody, new Point(Ui.P(24), Ui.P(48)), Theme.Accent, TextFormatFlags.NoPadding);
-            TextRenderer.DrawText(g, "Sans confirmation ou touche Échap, l'écran revient au profil A.", fSmall, new Point(Ui.P(24), Ui.P(70)), Theme.Muted, TextFormatFlags.NoPadding);
+            TextRenderer.DrawText(g, Lang.T("ov_title"), fTitle, new Point(Ui.P(24), Ui.P(16)), Theme.Text, TextFormatFlags.NoPadding);
+            TextRenderer.DrawText(g, Lang.F("ov_count", seconds), fBody, new Point(Ui.P(24), Ui.P(48)), Theme.Accent, TextFormatFlags.NoPadding);
+            TextRenderer.DrawText(g, Lang.T("ov_sub"), fSmall, new Point(Ui.P(24), Ui.P(70)), Theme.Muted, TextFormatFlags.NoPadding);
         }
     }
 }

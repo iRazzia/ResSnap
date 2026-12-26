@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Drawing;
+using System.IO;
 using System.Windows.Forms;
 
 namespace ResSnap
@@ -29,8 +31,12 @@ namespace ResSnap
             }
             else
             {
-                lblAValue.Text = "Aucun écran détecté";
+                lblAValue.Text = Lang.T("no_display");
             }
+
+            int li = Lang.IndexOf(Lang.Code);
+            if (li < 0) li = 1;
+            cbLang.SelectedIndex = li;
 
             togAuto.Checked = cfg.AutoReturn;
             togRestore.Checked = cfg.RestoreOnClose;
@@ -45,6 +51,10 @@ namespace ResSnap
             loadingUi = false;
             if (displays.Count > 0) SaveCfgFromUi();
 
+            RefreshAppList(null);
+            foreach (AppRule r in cfg.Apps) appRunning[r.Exe] = IsAppRunning(r.Exe);
+            appTimer.Start();
+
             if (cfg.Vk != 0)
             {
                 hotkeyBox.Value = HotkeyText(cfg.Mods, cfg.Vk);
@@ -56,7 +66,7 @@ namespace ResSnap
         private void DetectA()
         {
             displays = Native.GetDisplays();
-            if (displays.Count == 0) { profileA = null; lblAValue.Text = "Aucun écran détecté"; lblADisplay.Text = ""; return; }
+            if (displays.Count == 0) { profileA = null; lblAValue.Text = Lang.T("no_display"); lblADisplay.Text = ""; return; }
             DisplayInfo p = displays.Find(delegate(DisplayInfo x) { return x.Primary; });
             if (p == null) p = displays[0];
             profileA = p;
@@ -85,11 +95,11 @@ namespace ResSnap
         private void RefreshA()
         {
             if (!inB) DetectA(); else displays = Native.GetDisplays();
-            if (displays.Count == 0) { Status("Aucun écran actif détecté.", Theme.Red); return; }
+            if (displays.Count == 0) { Status(Lang.T("st_no_display"), Theme.Red); return; }
             string keep = SelectedDevice();
             RebuildScreenCombo(keep);
             if (cbScreen.SelectedIndex < 0 && cbScreen.Items.Count > 0) cbScreen.SelectedIndex = 0;
-            Status(inB ? "Liste des écrans actualisée." : "Profil A actualisé.", Theme.Green);
+            Status(inB ? Lang.T("st_refreshed_b") : Lang.T("st_refreshed_a"), Theme.Green);
         }
 
         // ---------- Profile B selection ----------
@@ -207,6 +217,103 @@ namespace ResSnap
             return m;
         }
 
+        // ---------- Applications bound to a resolution ----------
+
+        private void RefreshAppList(string selectExe)
+        {
+            appList.BeginUpdate();
+            appList.Items.Clear();
+            foreach (AppRule r in cfg.Apps) appList.Items.Add(r);
+            int idx = -1;
+            if (selectExe != null)
+            {
+                for (int i = 0; i < cfg.Apps.Count; i++)
+                    if (string.Equals(cfg.Apps[i].Exe, selectExe, StringComparison.OrdinalIgnoreCase)) { idx = i; break; }
+            }
+            if (idx >= 0) appList.SelectedIndex = idx;
+            appList.EndUpdate();
+            appList.Invalidate();
+        }
+
+        private void AddApp()
+        {
+            ModeInfo m = SelectedBMode();
+            if (m == null) { Status(Lang.T("st_pick_b"), Theme.Amber); return; }
+            string exe;
+            using (OpenFileDialog dlg = new OpenFileDialog())
+            {
+                dlg.Title = Lang.T("apps_pick_title");
+                dlg.Filter = Lang.T("apps_pick_filter");
+                dlg.CheckFileExists = true;
+                try { dlg.InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles); } catch { }
+                if (dlg.ShowDialog(this) != DialogResult.OK) return;
+                exe = Path.GetFileName(dlg.FileName);
+            }
+            if (string.IsNullOrEmpty(exe)) return;
+            AppRule rule = cfg.Apps.Find(delegate(AppRule r) { return string.Equals(r.Exe, exe, StringComparison.OrdinalIgnoreCase); });
+            bool updated = rule != null;
+            if (!updated)
+            {
+                rule = new AppRule();
+                rule.Exe = exe;
+                cfg.Apps.Add(rule);
+            }
+            rule.Device = m.Device;
+            rule.W = m.W;
+            rule.H = m.H;
+            rule.Hz = m.Hz;
+            cfg.Save();
+            appRunning[exe] = IsAppRunning(exe);
+            RefreshAppList(exe);
+            Status(updated ? Lang.F("st_app_updated", exe) : Lang.F("st_app_added", exe, m.W, m.H, m.Hz), Theme.Green);
+        }
+
+        private void RemoveApp()
+        {
+            int i = appList.SelectedIndex;
+            if (i < 0 || i >= cfg.Apps.Count) return;
+            string exe = cfg.Apps[i].Exe;
+            cfg.Apps.RemoveAt(i);
+            cfg.Save();
+            appRunning.Remove(exe);
+            RefreshAppList(null);
+            Status(Lang.F("st_app_removed", exe), Theme.Muted);
+        }
+
+        private static bool IsAppRunning(string exe)
+        {
+            try
+            {
+                string name = Path.GetFileNameWithoutExtension(exe);
+                if (string.IsNullOrEmpty(name)) return false;
+                Process[] list = Process.GetProcessesByName(name);
+                bool any = list.Length > 0;
+                foreach (Process p in list) p.Dispose();
+                return any;
+            }
+            catch { return false; }
+        }
+
+        private void AppTick(object sender, EventArgs e)
+        {
+            foreach (AppRule r in cfg.Apps)
+            {
+                bool now = IsAppRunning(r.Exe);
+                bool before;
+                if (!appRunning.TryGetValue(r.Exe, out before)) before = false;
+                appRunning[r.Exe] = now;
+                if (now && !before) ApplyAppRule(r);
+            }
+        }
+
+        private void ApplyAppRule(AppRule r)
+        {
+            if (Native.IsCurrentMode(r.Device, r.W, r.H, r.Hz)) return;
+            int res = Native.ChangeMode(r.Device, r.W, r.H, r.Hz);
+            if (res != 0) Status(Lang.F("st_app_failed", r.Exe, res), Theme.Red);
+            else Status(Lang.F("st_app_applied", r.Exe, r.W, r.H, r.Hz), Theme.Green);
+        }
+
         // ---------- Toggle A <-> B ----------
 
         protected override void WndProc(ref Message m)
@@ -231,29 +338,29 @@ namespace ResSnap
         private void GoToB()
         {
             ModeInfo m = SelectedBMode();
-            if (m == null) { Status("Choisis un profil B valide.", Theme.Amber); return; }
+            if (m == null) { Status(Lang.T("st_pick_b"), Theme.Amber); return; }
             int r = Native.ChangeMode(m.Device, m.W, m.H, m.Hz);
-            if (r != 0) { Status("Profil B refusé par Windows (code " + r + ").", Theme.Red); return; }
+            if (r != 0) { Status(Lang.F("st_b_refused", r), Theme.Red); return; }
             inB = true;
             UpdateStateUI();
-            Status("Profil B appliqué : " + m.W + " × " + m.H + " · " + m.Hz + " Hz.", Theme.Green);
+            Status(Lang.F("st_b_applied", m.W, m.H, m.Hz), Theme.Green);
             if (cfg.AutoReturn) StartConfirm();
         }
 
         private void GoToA(bool auto)
         {
             if (confirming) StopConfirm();
-            if (profileA == null) { Status("Profil A indisponible.", Theme.Red); return; }
+            if (profileA == null) { Status(Lang.T("st_a_unavailable"), Theme.Red); return; }
             int r = Native.ChangeMode(profileA.Device, profileA.W, profileA.H, profileA.Hz);
             inB = false;
             UpdateStateUI();
-            if (r != 0) Status("Retour à A impossible (code " + r + ").", Theme.Red);
-            else Status(auto ? "Retour automatique vers A." : "Profil A restauré.", auto ? Theme.Amber : Theme.Green);
+            if (r != 0) Status(Lang.F("st_a_failed", r), Theme.Red);
+            else Status(auto ? Lang.T("st_a_auto") : Lang.T("st_a_done"), auto ? Theme.Amber : Theme.Green);
         }
 
         private void UpdateStateUI()
         {
-            lblActive.Text = inB ? "Profil actif : B" : "Profil actif : A";
+            lblActive.Text = inB ? Lang.T("active_b") : Lang.T("active_a");
             lblActive.ForeColor = inB ? Theme.Green : Theme.Accent;
             cardA.SetActive(!inB);
             cardB.SetActive(inB);
@@ -307,7 +414,7 @@ namespace ResSnap
         {
             if (!confirming) return;
             StopConfirm();
-            Status("Profil B conservé. Raccourci pour revenir à A.", Theme.Green);
+            Status(Lang.T("st_b_kept"), Theme.Green);
         }
 
         private void RevertFromConfirm()
@@ -348,20 +455,20 @@ namespace ResSnap
             if (vk >= 0x60 && vk <= 0x69) return "Num " + (vk - 0x60);
             switch (vk)
             {
-                case 0x0D: return "Entrée";
-                case 0x08: return "Retour";
-                case 0x20: return "Espace";
+                case 0x0D: return Lang.T("k_enter");
+                case 0x08: return Lang.T("k_back");
+                case 0x20: return Lang.T("k_space");
                 case 0x09: return "Tab";
-                case 0x25: return "Flèche gauche";
-                case 0x26: return "Flèche haut";
-                case 0x27: return "Flèche droite";
-                case 0x28: return "Flèche bas";
-                case 0x2D: return "Inser";
-                case 0x2E: return "Suppr";
-                case 0x24: return "Début";
-                case 0x23: return "Fin";
-                case 0x21: return "Page préc.";
-                case 0x22: return "Page suiv.";
+                case 0x25: return Lang.T("k_left");
+                case 0x26: return Lang.T("k_up");
+                case 0x27: return Lang.T("k_right");
+                case 0x28: return Lang.T("k_down");
+                case 0x2D: return Lang.T("k_ins");
+                case 0x2E: return Lang.T("k_del");
+                case 0x24: return Lang.T("k_home");
+                case 0x23: return Lang.T("k_end");
+                case 0x21: return Lang.T("k_pgup");
+                case 0x22: return Lang.T("k_pgdn");
                 case 0xBA: return ";";
                 case 0xBB: return "=";
                 case 0xBC: return ",";
@@ -382,7 +489,7 @@ namespace ResSnap
             List<string> parts = new List<string>();
             if ((mods & Native.MOD_CONTROL) != 0) parts.Add("Ctrl");
             if ((mods & Native.MOD_ALT) != 0) parts.Add("Alt");
-            if ((mods & Native.MOD_SHIFT) != 0) parts.Add("Maj");
+            if ((mods & Native.MOD_SHIFT) != 0) parts.Add(Lang.T("mod_shift"));
             if ((mods & Native.MOD_WIN) != 0) parts.Add("Win");
             if (vk != 0) parts.Add(KeyName(vk));
             return string.Join(" + ", parts.ToArray());
@@ -394,7 +501,7 @@ namespace ResSnap
             if (mods == 0 && !IsFunctionKey(vk))
             {
                 hotkeyBox.Value = activeVk != 0 ? HotkeyText(activeMods, activeVk) : "—";
-                Status("Ajoute Ctrl, Alt ou Maj (ou utilise F1 à F24).", Theme.Amber);
+                Status(Lang.T("st_mod_needed"), Theme.Amber);
                 return;
             }
             if (activeVk != 0) Native.UnregisterHotKey(Handle, HOTKEY_ID);
@@ -407,9 +514,8 @@ namespace ResSnap
                 cfg.Vk = vk;
                 cfg.Save();
                 hotkeyBox.Value = HotkeyText(mods, vk);
-                lblHotkeyState.Text = "●  Actif";
-                lblHotkeyState.ForeColor = Theme.Green;
-                if (!initial) Status("Raccourci " + hotkeyBox.Value + " activé.", Theme.Green);
+                SetHotkeyState(1);
+                if (!initial) Status(Lang.F("st_hotkey_on", hotkeyBox.Value), Theme.Green);
             }
             else
             {
@@ -417,16 +523,14 @@ namespace ResSnap
                 if (activeVk != 0)
                 {
                     hotkeyBox.Value = HotkeyText(activeMods, activeVk);
-                    lblHotkeyState.Text = "●  Actif";
-                    lblHotkeyState.ForeColor = Theme.Green;
+                    SetHotkeyState(1);
                 }
                 else
                 {
                     hotkeyBox.Value = HotkeyText(mods, vk);
-                    lblHotkeyState.Text = "●  Indisponible";
-                    lblHotkeyState.ForeColor = Theme.Amber;
+                    SetHotkeyState(2);
                 }
-                Status("Raccourci déjà utilisé ou refusé par Windows.", Theme.Red);
+                Status(Lang.T("st_hotkey_fail"), Theme.Red);
             }
         }
 
@@ -442,7 +546,7 @@ namespace ResSnap
             Activate();
             hotkeyBox.Focus();
             InstallHook(HookMode.Capture);
-            Status("Appuie sur une combinaison (Échap pour annuler).", Theme.Amber);
+            Status(Lang.T("st_capture_prompt"), Theme.Amber);
         }
 
         private int ModBit(int vk)
@@ -493,7 +597,7 @@ namespace ResSnap
             else
             {
                 hotkeyBox.Value = activeVk != 0 ? HotkeyText(activeMods, activeVk) : "—";
-                Status("Saisie annulée.", Theme.Muted);
+                Status(Lang.T("st_capture_cancel"), Theme.Muted);
             }
         }
 
