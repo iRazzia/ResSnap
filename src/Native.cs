@@ -232,6 +232,23 @@ namespace ResSnap
             return result;
         }
 
+        public static ModeInfo GetCurrentMode(string device)
+        {
+            try
+            {
+                DEVMODE dm = new DEVMODE();
+                dm.dmSize = (short)Marshal.SizeOf(typeof(DEVMODE));
+                if (!EnumDisplaySettingsEx(device, ENUM_CURRENT_SETTINGS, ref dm, 0)) return null;
+                ModeInfo m = new ModeInfo();
+                m.Device = device;
+                m.W = dm.dmPelsWidth;
+                m.H = dm.dmPelsHeight;
+                m.Hz = dm.dmDisplayFrequency;
+                return m;
+            }
+            catch { return null; }
+        }
+
         public static bool IsCurrentMode(string device, int w, int h, int hz)
         {
             try

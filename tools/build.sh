@@ -10,6 +10,6 @@ MSYS2_ARG_CONV_EXCL='*' "$CSC" \
   '/win32icon:assets\ressnap.ico' \
   '/win32manifest:src\app.manifest' \
   /r:System.dll /r:System.Drawing.dll /r:System.Windows.Forms.dll \
-  'src\Native.cs' 'src\Lang.cs' 'src\Settings.cs' 'src\Controls.cs' 'src\FlatCombo.cs' 'src\Overlay.cs' \
+  'src\Native.cs' 'src\Lang.cs' 'src\Settings.cs' 'src\Controls.cs' 'src\FlatCombo.cs' 'src\Overlay.cs' 'src\AppDialog.cs' \
   'src\MainForm.cs' 'src\MainForm.Logic.cs' 'src\Program.cs'
 ls -la dist/ResSnap.exe
