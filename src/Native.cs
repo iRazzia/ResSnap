@@ -146,7 +146,7 @@ namespace ResSnap
                 if (!EnumDisplaySettingsEx(dev, ENUM_CURRENT_SETTINGS, ref dm, 0)) continue;
                 DisplayInfo di = new DisplayInfo();
                 di.Device = dev;
-                di.Name = "Écran " + (list.Count + 1) + " · " + name;
+                di.Name = Lang.T("display") + " " + (list.Count + 1) + " · " + name;
                 di.W = dm.dmPelsWidth;
                 di.H = dm.dmPelsHeight;
                 di.Hz = dm.dmDisplayFrequency;
@@ -160,7 +160,7 @@ namespace ResSnap
                 if (!anyPrimary) list[0].Primary = true;
             }
             foreach (DisplayInfo d in list)
-                if (d.Primary) d.Name += "  (principal)";
+                if (d.Primary) d.Name += "  (" + Lang.T("primary") + ")";
             return list;
         }
 
@@ -230,6 +230,18 @@ namespace ResSnap
                 }
             }
             return result;
+        }
+
+        public static bool IsCurrentMode(string device, int w, int h, int hz)
+        {
+            try
+            {
+                DEVMODE dm = new DEVMODE();
+                dm.dmSize = (short)Marshal.SizeOf(typeof(DEVMODE));
+                if (!EnumDisplaySettingsEx(device, ENUM_CURRENT_SETTINGS, ref dm, 0)) return false;
+                return dm.dmPelsWidth == w && dm.dmPelsHeight == h && dm.dmDisplayFrequency == hz;
+            }
+            catch { return false; }
         }
 
         public static int ChangeMode(string device, int w, int h, int hz)

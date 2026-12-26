@@ -256,7 +256,7 @@ namespace ResSnap
                 using (SolidBrush b = new SolidBrush(Theme.Field)) g.FillPath(b, p);
                 using (Pen pen = new Pen(border, capturing ? 1.8f : 1f)) g.DrawPath(pen, p);
             }
-            string txt = capturing ? "Appuie sur une combinaison..." : value;
+            string txt = capturing ? Lang.T("capturing") : value;
             Font f = capturing ? fSmall : fBig;
             Color c = capturing ? Theme.Muted : Theme.Text;
             TextRenderer.DrawText(g, txt, f, new Rectangle(0, 0, Width, Height), c,

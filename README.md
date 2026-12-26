@@ -20,6 +20,8 @@ Fait par **Razzia**.
 
 - Deux profils : **A** (résolution et fréquence actuelles de l'écran) et **B** (écran, résolution et fréquence choisis).
 - Raccourci clavier global (par défaut `F8`), modifiable, actif en jeu et en arrière-plan.
+- Applications liées : associe un `.exe` du PC au profil B. Quand ce logiciel démarre, ResSnap applique cette résolution.
+- Interface en 9 langues : français, anglais, espagnol, allemand, portugais, italien, russe, chinois et japonais. La langue se choisit en haut de la fenêtre.
 - Retour automatique vers A après N secondes si B n'est pas confirmé (`Échap` / `Entrée`), ou à la fermeture de l'app.
 - Détection automatique des écrans et des modes réellement supportés.
 - Interface sombre, icône dans la zone de notification, réduction vers l'icône cachée.
@@ -31,7 +33,8 @@ Fait par **Razzia**.
 1. Télécharge `ResSnap.exe` dans la page **Releases**.
 2. Lance-le. Windows peut afficher un avertissement SmartScreen car l'exe n'est pas signé : clique sur **Informations complémentaires** puis **Exécuter quand même**.
 3. Choisis le profil B (écran, résolution, fréquence) et, si besoin, change le raccourci.
-4. Appuie sur le raccourci : l'écran passe sur B. Confirme pour garder B, ou laisse le délai revenir sur A.
+4. Pour qu'un logiciel applique le profil B à son démarrage, clique sur **Ajouter un .exe** et choisis le programme.
+5. Appuie sur le raccourci : l'écran passe sur B. Confirme pour garder B, ou laisse le délai revenir sur A.
 
 Aucune installation, aucun pilote, aucune connexion réseau. L'app n'écrit que ses propres réglages et la clé de démarrage Windows.
 
@@ -55,6 +58,7 @@ Le résultat est `dist/ResSnap.exe`.
 |---|---|
 | `src/Program.cs` | Point d'entrée et infos de l'exe |
 | `src/Native.cs` | Appels Windows (écrans, modes, raccourci, clavier, registre) |
+| `src/Lang.cs` | Traductions de l'interface |
 | `src/Settings.cs` | Sauvegarde des réglages et démarrage avec Windows |
 | `src/MainForm.cs` | Fenêtre, contrôles, icône de notification |
 | `src/MainForm.Logic.cs` | Logique A ↔ B, confirmation, raccourci |

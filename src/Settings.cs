@@ -4,8 +4,21 @@ using System.IO;
 
 namespace ResSnap
 {
+    public class AppRule
+    {
+        public string Exe = "";
+        public string Device = "";
+        public int W, H, Hz;
+        public override string ToString()
+        {
+            return Exe + "   →   " + W + " × " + H + " · " + Hz + " Hz";
+        }
+    }
+
     public class Settings
     {
+        public string Language = "";
+        public List<AppRule> Apps = new List<AppRule>();
         public string BDisplay = "";
         public int BWidth = 0;
         public int BHeight = 0;
@@ -60,6 +73,21 @@ namespace ResSnap
                         case "AutoReturnSeconds": if (int.TryParse(v, out n) && n >= 1 && n <= 300) s.AutoReturnSeconds = n; break;
                         case "RestoreOnClose": s.RestoreOnClose = (v == "1"); break;
                         case "StartWithWindows": s.StartWithWindows = (v == "1"); break;
+                        case "Language": s.Language = v; break;
+                        case "App":
+                        {
+                            string[] p = v.Split('|');
+                            if (p.Length == 5)
+                            {
+                                AppRule a = new AppRule();
+                                a.Exe = p[0];
+                                a.Device = p[1];
+                                if (!int.TryParse(p[2], out a.W) || !int.TryParse(p[3], out a.H) || !int.TryParse(p[4], out a.Hz)) continue;
+                                if (a.Exe.Length == 0 || a.W <= 0 || a.H <= 0 || a.Hz <= 0) continue;
+                                s.Apps.Add(a);
+                            }
+                            break;
+                        }
                     }
                 }
             }
@@ -83,6 +111,9 @@ namespace ResSnap
                 lines.Add("AutoReturnSeconds=" + AutoReturnSeconds.ToString());
                 lines.Add("RestoreOnClose=" + (RestoreOnClose ? "1" : "0"));
                 lines.Add("StartWithWindows=" + (StartWithWindows ? "1" : "0"));
+                lines.Add("Language=" + Language);
+                foreach (AppRule a in Apps)
+                    lines.Add("App=" + a.Exe + "|" + a.Device + "|" + a.W + "|" + a.H + "|" + a.Hz);
                 File.WriteAllLines(FilePath, lines.ToArray());
             }
             catch { }
