@@ -15,6 +15,7 @@ namespace ResSnap
 
         private Settings cfg = new Settings();
         private List<DisplayInfo> displays = new List<DisplayInfo>();
+        private List<DisplayInfo> baseModes = new List<DisplayInfo>();
         private List<ModeInfo> currentModes = new List<ModeInfo>();
         private List<Size> resolutions = new List<Size>();
         private DisplayInfo profileA;
@@ -32,6 +33,7 @@ namespace ResSnap
         private Timer confirmTimer = new Timer();
         private Timer appTimer = new Timer();
         private Dictionary<string, bool> appRunning = new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
+        private Dictionary<string, ModeInfo> appPrevModes = new Dictionary<string, ModeInfo>(StringComparer.OrdinalIgnoreCase);
         private ConfirmOverlay overlay;
         private NotifyIcon tray;
         private ToolStripMenuItem trayOpen, trayQuit;
@@ -44,7 +46,7 @@ namespace ResSnap
         private Label lblAuto, lblAutoSub, lblRestore, lblRestoreSub, lblStart, lblStartSub;
         private Label lblActive, lblStatus;
         private Card cardA, cardB, cardHotkey, cardApps, cardSafety;
-        private FlatButton btnRefresh, btnAddApp, btnRemoveApp;
+        private FlatButton btnRefresh, btnAddApp, btnRemoveApp, btnEditApp;
         private GlyphButton glyphMin, glyphClose;
         private FlatCombo cbScreen, cbRes, cbHz, cbSeconds, cbLang;
         private ToggleSwitch togAuto, togRestore, togStart;
@@ -310,6 +312,12 @@ namespace ResSnap
             btnRemoveApp.Bounds = new Rectangle(Ui.P(178), Ui.P(110), Ui.P(110), Ui.P(30));
             btnRemoveApp.Click += delegate { RemoveApp(); };
             cardApps.Controls.Add(btnRemoveApp);
+
+            btnEditApp = new FlatButton();
+            btnEditApp.BackColor = Theme.Card;
+            btnEditApp.Bounds = new Rectangle(Ui.P(298), Ui.P(110), Ui.P(100), Ui.P(30));
+            btnEditApp.Click += delegate { EditApp(); };
+            cardApps.Controls.Add(btnEditApp);
         }
 
         private void AppListDraw(object sender, DrawItemEventArgs e)
@@ -426,6 +434,7 @@ namespace ResSnap
             lblAppsHint.Text = Lang.T("apps_hint");
             btnAddApp.Text = Lang.T("apps_add");
             btnRemoveApp.Text = Lang.T("apps_remove");
+            btnEditApp.Text = Lang.T("apps_edit");
             lblSecSafety.Text = Lang.T("sec_safety");
             lblAuto.Text = Lang.T("auto_label");
             lblAutoSub.Text = Lang.T("auto_sub");
@@ -552,9 +561,20 @@ namespace ResSnap
             if (activeVk != 0) Native.UnregisterHotKey(Handle, HOTKEY_ID);
             if (overlay != null) { overlay.Hide(); overlay.Dispose(); overlay = null; }
             if (tray != null) { tray.Visible = false; tray.Dispose(); tray = null; }
-            if (inB && cfg.RestoreOnClose && profileA != null)
+            // Always bring the displays back to the resolution they had when ResSnap started.
+            if (cfg.RestoreOnClose)
             {
-                Native.ChangeMode(profileA.Device, profileA.W, profileA.H, profileA.Hz);
+                if (baseModes.Count > 0)
+                {
+                    foreach (DisplayInfo b in baseModes)
+                        if (!Native.IsCurrentMode(b.Device, b.W, b.H, b.Hz))
+                            Native.ChangeMode(b.Device, b.W, b.H, b.Hz);
+                }
+                else if (profileA != null)
+                {
+                    if (!Native.IsCurrentMode(profileA.Device, profileA.W, profileA.H, profileA.Hz))
+                        Native.ChangeMode(profileA.Device, profileA.W, profileA.H, profileA.Hz);
+                }
                 inB = false;
             }
             base.OnFormClosing(e);

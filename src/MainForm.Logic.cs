@@ -9,12 +9,27 @@ namespace ResSnap
 {
     public partial class MainForm
     {
+        private bool customB;
+        private int lastResIndex;
+
         // ---------- State / detection ----------
 
         private void LoadState()
         {
             loadingUi = true;
             displays = Native.GetDisplays();
+            baseModes = new List<DisplayInfo>();
+            foreach (DisplayInfo d0 in displays)
+            {
+                DisplayInfo b = new DisplayInfo();
+                b.Device = d0.Device;
+                b.Name = d0.Name;
+                b.W = d0.W;
+                b.H = d0.H;
+                b.Hz = d0.Hz;
+                b.Primary = d0.Primary;
+                baseModes.Add(b);
+            }
             if (displays.Count > 0)
             {
                 DisplayInfo p = displays.Find(delegate(DisplayInfo x) { return x.Primary; });
@@ -113,6 +128,34 @@ namespace ResSnap
 
         private void ResChanged()
         {
+            DisplayInfo d = cbScreen.SelectedItem as DisplayInfo;
+            int ri = cbRes.SelectedIndex;
+            if (d != null && ri == resolutions.Count)
+            {
+                int defW = cfg.BWidth > 0 ? cfg.BWidth : (profileA != null ? profileA.W : 1920);
+                int defH = cfg.BHeight > 0 ? cfg.BHeight : (profileA != null ? profileA.H : 1080);
+                int defHz = cfg.BHz > 0 ? cfg.BHz : (profileA != null ? profileA.Hz : 60);
+                int rw, rh, rhz;
+                if (!PickResolution(d.Device, Lang.T("dlg_title_b"), defW, defH, defHz, out rw, out rh, out rhz))
+                {
+                    filling = true;
+                    cbRes.SelectedIndex = lastResIndex;
+                    filling = false;
+                    return;
+                }
+                customB = true;
+                cfg.BWidth = rw;
+                cfg.BHeight = rh;
+                cfg.BHz = rhz;
+                SaveCfg();
+                cbRes.Items[resolutions.Count] = new CustomResItem(rw, rh, rhz);
+                cbRes.Invalidate();
+                FillHzCustom();
+                Status(Lang.F("st_custom_set", rw, rh, rhz), Theme.Green);
+                return;
+            }
+            customB = false;
+            lastResIndex = ri;
             FillHz(false);
         }
 
@@ -138,15 +181,34 @@ namespace ResSnap
             });
             cbRes.Items.Clear();
             foreach (Size r in resolutions) cbRes.Items.Add(r.Width + " × " + r.Height);
+            cbRes.Items.Add(new CustomResItem());
             int sel = 0;
+            bool custom = false;
             if (useSaved && cfg.BWidth > 0)
             {
                 int idx = resolutions.IndexOf(new Size(cfg.BWidth, cfg.BHeight));
                 if (idx >= 0) sel = idx;
+                else
+                {
+                    sel = resolutions.Count;
+                    custom = true;
+                    cbRes.Items[sel] = new CustomResItem(cfg.BWidth, cfg.BHeight, cfg.BHz);
+                }
             }
-            if (resolutions.Count > 0) cbRes.SelectedIndex = sel;
+            if (cbRes.Items.Count > 0) cbRes.SelectedIndex = sel;
+            lastResIndex = custom ? 0 : sel;
             filling = false;
-            FillHz(useSaved);
+            customB = custom;
+            if (custom) FillHzCustom(); else FillHz(useSaved);
+        }
+
+        private void FillHzCustom()
+        {
+            filling = true;
+            cbHz.Items.Clear();
+            cbHz.Items.Add(cfg.BHz + " Hz");
+            cbHz.SelectedIndex = 0;
+            filling = false;
         }
 
         private void FillHz(bool useSaved)
@@ -203,21 +265,47 @@ namespace ResSnap
         private ModeInfo SelectedBMode()
         {
             DisplayInfo d = cbScreen.SelectedItem as DisplayInfo;
+            if (d == null) return null;
             int ri = cbRes.SelectedIndex, hi = cbHz.SelectedIndex;
-            if (d == null || ri < 0 || ri >= resolutions.Count || hi < 0) return null;
+            ModeInfo m = new ModeInfo();
+            m.Device = d.Device;
+            m.Name = d.Name;
+            if (customB && ri == resolutions.Count)
+            {
+                if (cfg.BWidth <= 0 || cfg.BHeight <= 0 || cfg.BHz <= 0) return null;
+                m.W = cfg.BWidth;
+                m.H = cfg.BHeight;
+                m.Hz = cfg.BHz;
+                return m;
+            }
+            if (ri < 0 || ri >= resolutions.Count || hi < 0) return null;
             int hz;
             if (!int.TryParse(cbHz.Items[hi].ToString().Replace(" Hz", ""), out hz)) return null;
             Size r = resolutions[ri];
-            ModeInfo m = new ModeInfo();
             m.W = r.Width;
             m.H = r.Height;
             m.Hz = hz;
-            m.Device = d.Device;
-            m.Name = d.Name;
             return m;
         }
 
         // ---------- Applications bound to a resolution ----------
+
+        private bool PickResolution(string device, string title, int w, int h, int hz, out int rw, out int rh, out int rhz)
+        {
+            rw = w; rh = h; rhz = hz;
+            List<ModeInfo> modes;
+            DisplayInfo cur = cbScreen.SelectedItem as DisplayInfo;
+            if (cur != null && cur.Device == device) modes = currentModes;
+            else modes = string.IsNullOrEmpty(device) ? currentModes : Native.GetModes(device);
+            using (ResolutionDialog dlg = new ResolutionDialog(title, modes, w, h, hz))
+            {
+                if (dlg.ShowDialog(this) != DialogResult.OK) return false;
+                rw = dlg.ResW;
+                rh = dlg.ResH;
+                rhz = dlg.ResHz;
+                return true;
+            }
+        }
 
         private void RefreshAppList(string selectExe)
         {
@@ -237,8 +325,14 @@ namespace ResSnap
 
         private void AddApp()
         {
-            ModeInfo m = SelectedBMode();
-            if (m == null) { Status(Lang.T("st_pick_b"), Theme.Amber); return; }
+            DisplayInfo d = cbScreen.SelectedItem as DisplayInfo;
+            if (d == null) { Status(Lang.T("st_pick_b"), Theme.Amber); return; }
+            int defW = cfg.BWidth, defH = cfg.BHeight, defHz = cfg.BHz;
+            if (defW <= 0 || defH <= 0 || defHz <= 0)
+            {
+                ModeInfo bm = SelectedBMode();
+                if (bm != null) { defW = bm.W; defH = bm.H; defHz = bm.Hz; }
+            }
             string exe;
             using (OpenFileDialog dlg = new OpenFileDialog())
             {
@@ -252,20 +346,50 @@ namespace ResSnap
             if (string.IsNullOrEmpty(exe)) return;
             AppRule rule = cfg.Apps.Find(delegate(AppRule r) { return string.Equals(r.Exe, exe, StringComparison.OrdinalIgnoreCase); });
             bool updated = rule != null;
+            if (updated)
+            {
+                defW = rule.W;
+                defH = rule.H;
+                defHz = rule.Hz;
+            }
+            int rw, rh, rhz;
+            if (!PickResolution(d.Device, Lang.F("dlg_title_app", exe), defW, defH, defHz, out rw, out rh, out rhz)) return;
             if (!updated)
             {
                 rule = new AppRule();
                 rule.Exe = exe;
                 cfg.Apps.Add(rule);
             }
-            rule.Device = m.Device;
-            rule.W = m.W;
-            rule.H = m.H;
-            rule.Hz = m.Hz;
+            rule.Device = d.Device;
+            rule.W = rw;
+            rule.H = rh;
+            rule.Hz = rhz;
             cfg.Save();
             appRunning[exe] = IsAppRunning(exe);
             RefreshAppList(exe);
-            Status(updated ? Lang.F("st_app_updated", exe) : Lang.F("st_app_added", exe, m.W, m.H, m.Hz), Theme.Green);
+            Status(updated ? Lang.F("st_app_updated", exe) : Lang.F("st_app_added", exe, rw, rh, rhz), Theme.Green);
+        }
+
+        private void EditApp()
+        {
+            int i = appList.SelectedIndex;
+            if (i < 0 || i >= cfg.Apps.Count) return;
+            AppRule rule = cfg.Apps[i];
+            string device = rule.Device;
+            if (string.IsNullOrEmpty(device))
+            {
+                DisplayInfo d = cbScreen.SelectedItem as DisplayInfo;
+                device = d != null ? d.Device : null;
+            }
+            int rw, rh, rhz;
+            if (!PickResolution(device, Lang.F("dlg_title_app", rule.Exe), rule.W, rule.H, rule.Hz, out rw, out rh, out rhz)) return;
+            rule.W = rw;
+            rule.H = rh;
+            rule.Hz = rhz;
+            if (!string.IsNullOrEmpty(device)) rule.Device = device;
+            cfg.Save();
+            RefreshAppList(rule.Exe);
+            Status(Lang.F("st_app_updated", rule.Exe), Theme.Green);
         }
 
         private void RemoveApp()
@@ -273,9 +397,11 @@ namespace ResSnap
             int i = appList.SelectedIndex;
             if (i < 0 || i >= cfg.Apps.Count) return;
             string exe = cfg.Apps[i].Exe;
+            AppRule removed = cfg.Apps[i];
             cfg.Apps.RemoveAt(i);
             cfg.Save();
             appRunning.Remove(exe);
+            RestoreAppMode(exe, removed.Device);
             RefreshAppList(null);
             Status(Lang.F("st_app_removed", exe), Theme.Muted);
         }
@@ -303,15 +429,35 @@ namespace ResSnap
                 if (!appRunning.TryGetValue(r.Exe, out before)) before = false;
                 appRunning[r.Exe] = now;
                 if (now && !before) ApplyAppRule(r);
+                else if (!now && before) RestoreAppMode(r.Exe, r.Device);
             }
         }
 
         private void ApplyAppRule(AppRule r)
         {
             if (Native.IsCurrentMode(r.Device, r.W, r.H, r.Hz)) return;
+            ModeInfo prev = Native.GetCurrentMode(r.Device);
             int res = Native.ChangeMode(r.Device, r.W, r.H, r.Hz);
             if (res != 0) Status(Lang.F("st_app_failed", r.Exe, res), Theme.Red);
-            else Status(Lang.F("st_app_applied", r.Exe, r.W, r.H, r.Hz), Theme.Green);
+            else
+            {
+                if (prev != null) appPrevModes[r.Exe] = prev;
+                Status(Lang.F("st_app_applied", r.Exe, r.W, r.H, r.Hz), Theme.Green);
+            }
+        }
+
+        private void RestoreAppMode(string exe, string device)
+        {
+            ModeInfo prev;
+            if (!appPrevModes.TryGetValue(exe, out prev)) return;
+            appPrevModes.Remove(exe);
+            if (prev == null) return;
+            string dev = string.IsNullOrEmpty(prev.Device) ? device : prev.Device;
+            if (string.IsNullOrEmpty(dev)) return;
+            if (Native.IsCurrentMode(dev, prev.W, prev.H, prev.Hz)) return;
+            int res = Native.ChangeMode(dev, prev.W, prev.H, prev.Hz);
+            if (res != 0) Status(Lang.F("st_app_restore_failed", exe, res), Theme.Red);
+            else Status(Lang.F("st_app_restored", exe, prev.W, prev.H, prev.Hz), Theme.Green);
         }
 
         // ---------- Toggle A <-> B ----------
