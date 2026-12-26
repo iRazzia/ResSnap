@@ -1,0 +1,13 @@
+# Build
+dist/
+*.exe
+*.pdb
+
+# IDE
+.vs/
+*.user
+*.suo
+
+# Python
+__pycache__/
+*.pyc
