@@ -157,9 +157,6 @@ namespace ResSnap
             {
                 if (filling) return;
                 lblError.Text = "";
-                int v;
-                int.TryParse(tbW.Text.Trim(), out v);
-                int.TryParse(tbH.Text.Trim(), out v);
                 SelectPresetFor(ParseInt(tbW.Text), ParseInt(tbH.Text));
             };
             Controls.Add(box);

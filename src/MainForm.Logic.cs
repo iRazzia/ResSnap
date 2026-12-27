@@ -12,6 +12,11 @@ namespace ResSnap
         private bool customB;
         private int lastResIndex;
 
+        private void ShowHelp()
+        {
+            using (HelpDialog d = new HelpDialog()) d.ShowDialog(this);
+        }
+
         // ---------- State / detection ----------
 
         private void LoadState()
@@ -19,17 +24,7 @@ namespace ResSnap
             loadingUi = true;
             displays = Native.GetDisplays();
             baseModes = new List<DisplayInfo>();
-            foreach (DisplayInfo d0 in displays)
-            {
-                DisplayInfo b = new DisplayInfo();
-                b.Device = d0.Device;
-                b.Name = d0.Name;
-                b.W = d0.W;
-                b.H = d0.H;
-                b.Hz = d0.Hz;
-                b.Primary = d0.Primary;
-                baseModes.Add(b);
-            }
+            foreach (DisplayInfo d0 in displays) baseModes.Add(d0.Copy());
             if (displays.Count > 0)
             {
                 DisplayInfo p = displays.Find(delegate(DisplayInfo x) { return x.Primary; });
@@ -57,6 +52,7 @@ namespace ResSnap
             togRestore.Checked = cfg.RestoreOnClose;
             togStart.Checked = cfg.StartWithWindows;
             Startup.Apply(cfg.StartWithWindows);
+            StartMenu.Install();
             int[] secs = new int[] { 3, 5, 10, 15, 20, 30, 60 };
             foreach (int s in secs) cbSeconds.Items.Add(s + " s");
             int si = Array.IndexOf(secs, cfg.AutoReturnSeconds);
@@ -68,7 +64,6 @@ namespace ResSnap
 
             RefreshAppList(null);
             foreach (AppRule r in cfg.Apps) appRunning[r.Exe] = IsAppRunning(r.Exe);
-            appTimer.Start();
 
             if (cfg.Vk != 0)
             {
@@ -293,10 +288,9 @@ namespace ResSnap
         private bool PickResolution(string device, string title, int w, int h, int hz, out int rw, out int rh, out int rhz)
         {
             rw = w; rh = h; rhz = hz;
-            List<ModeInfo> modes;
             DisplayInfo cur = cbScreen.SelectedItem as DisplayInfo;
-            if (cur != null && cur.Device == device) modes = currentModes;
-            else modes = string.IsNullOrEmpty(device) ? currentModes : Native.GetModes(device);
+            List<ModeInfo> modes = (string.IsNullOrEmpty(device) || (cur != null && cur.Device == device))
+                ? currentModes : Native.GetModes(device);
             using (ResolutionDialog dlg = new ResolutionDialog(title, modes, w, h, hz))
             {
                 if (dlg.ShowDialog(this) != DialogResult.OK) return false;
@@ -320,7 +314,9 @@ namespace ResSnap
             }
             if (idx >= 0) appList.SelectedIndex = idx;
             appList.EndUpdate();
-            appList.Invalidate();
+            // Only poll processes when at least one rule exists.
+            if (cfg.Apps.Count > 0) { if (!appTimer.Enabled) appTimer.Start(); }
+            else if (appTimer.Enabled) appTimer.Stop();
         }
 
         private void AddApp()

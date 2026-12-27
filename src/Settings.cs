@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Reflection;
 
 namespace ResSnap
 {
@@ -115,6 +116,46 @@ namespace ResSnap
                 foreach (AppRule a in Apps)
                     lines.Add("App=" + a.Exe + "|" + a.Device + "|" + a.W + "|" + a.H + "|" + a.Hz);
                 File.WriteAllLines(FilePath, lines.ToArray());
+            }
+            catch { }
+        }
+    }
+
+    public static class StartMenu
+    {
+        // Create a Start Menu shortcut and an App Paths entry so Windows Search and Win+R find ResSnap.
+        public static void Install()
+        {
+            string exe = System.Windows.Forms.Application.ExecutablePath;
+            string dir = Path.GetDirectoryName(exe);
+            try
+            {
+                string lnk = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), "ResSnap.lnk");
+                Type t = Type.GetTypeFromProgID("WScript.Shell");
+                if (t != null)
+                {
+                    object sh = Activator.CreateInstance(t);
+                    BindingFlags set = BindingFlags.SetProperty;
+                    object sc = t.InvokeMember("CreateShortcut", BindingFlags.InvokeMethod, null, sh, new object[] { lnk });
+                    Type sct = sc.GetType();
+                    sct.InvokeMember("TargetPath", set, null, sc, new object[] { exe });
+                    sct.InvokeMember("WorkingDirectory", set, null, sc, new object[] { dir });
+                    sct.InvokeMember("Description", set, null, sc, new object[] { "ResSnap" });
+                    sct.InvokeMember("IconLocation", set, null, sc, new object[] { exe + ",0" });
+                    sct.InvokeMember("Save", BindingFlags.InvokeMethod, null, sc, null);
+                }
+            }
+            catch { }
+            try
+            {
+                using (Microsoft.Win32.RegistryKey k = Microsoft.Win32.Registry.CurrentUser.CreateSubKey(@"Software\Microsoft\Windows\CurrentVersion\App Paths\ResSnap.exe"))
+                {
+                    if (k != null)
+                    {
+                        k.SetValue("", exe);
+                        k.SetValue("Path", dir);
+                    }
+                }
             }
             catch { }
         }
