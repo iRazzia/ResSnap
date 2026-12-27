@@ -20,9 +20,12 @@ Fait par **Razzia**.
 
 - Deux profils : **A** (résolution et fréquence actuelles de l'écran) et **B** (écran, résolution et fréquence choisis).
 - Raccourci clavier global (par défaut `F8`), modifiable, actif en jeu et en arrière-plan.
-- Applications liées : associe un `.exe` du PC au profil B. Quand ce logiciel démarre, ResSnap applique cette résolution.
+- Applications liées : associe un `.exe` du PC à une résolution. Quand ce logiciel démarre, ResSnap l'applique ; quand il se ferme, la résolution d'avant revient.
+- Résolutions personnalisées : saisis ta propre largeur, hauteur et fréquence, pour le profil B ou pour un `.exe`.
 - Interface en 9 langues : français, anglais, espagnol, allemand, portugais, italien, russe, chinois et japonais. La langue se choisit en haut de la fenêtre.
-- Retour automatique vers A après N secondes si B n'est pas confirmé (`Échap` / `Entrée`), ou à la fermeture de l'app.
+- Bouton **Aide** en haut de la fenêtre : explique chaque section (profils, raccourci, applications, sécurité) dans la langue choisie.
+- Retour automatique vers A après N secondes si B n'est pas confirmé (`Échap` / `Entrée`), et retour à la résolution de base à la fermeture de ResSnap.
+- Raccourci ajouté au menu Démarrer : tape `ResSnap` dans la recherche Windows pour ouvrir l'app.
 - Détection automatique des écrans et des modes réellement supportés.
 - Interface sombre, icône dans la zone de notification, réduction vers l'icône cachée.
 - Démarrage avec Windows (option décochable).
@@ -33,10 +36,10 @@ Fait par **Razzia**.
 1. Télécharge `ResSnap.exe` dans la page **Releases**.
 2. Lance-le. Windows peut afficher un avertissement SmartScreen car l'exe n'est pas signé : clique sur **Informations complémentaires** puis **Exécuter quand même**.
 3. Choisis le profil B (écran, résolution, fréquence) et, si besoin, change le raccourci.
-4. Pour qu'un logiciel applique le profil B à son démarrage, clique sur **Ajouter un .exe** et choisis le programme.
+4. Pour qu'un logiciel applique une résolution à son démarrage, clique sur **Ajouter un .exe**, choisis le programme puis sa résolution. **Modifier** change la résolution, **Supprimer** retire la règle.
 5. Appuie sur le raccourci : l'écran passe sur B. Confirme pour garder B, ou laisse le délai revenir sur A.
 
-Aucune installation, aucun pilote, aucune connexion réseau. L'app n'écrit que ses propres réglages et la clé de démarrage Windows.
+Aucune installation, aucun pilote, aucune connexion réseau. L'app n'écrit que ses propres réglages, la clé de démarrage Windows, un raccourci dans le menu Démarrer et l'entrée App Paths.
 
 ## Anti-triche
 
@@ -64,6 +67,8 @@ Le résultat est `dist/ResSnap.exe`.
 | `src/MainForm.Logic.cs` | Logique A ↔ B, confirmation, raccourci |
 | `src/Controls.cs`, `src/FlatCombo.cs` | Thème et contrôles dessinés à la main |
 | `src/Overlay.cs` | Fenêtre de confirmation |
+| `src/AppDialog.cs` | Dialogue de résolution (préréglages et valeurs personnalisées) |
+| `src/HelpDialog.cs` | Fenêtre d'aide |
 | `src/app.manifest` | Déclaration DPI |
 | `tools/` | Script de compilation et génération de l'icône |
 

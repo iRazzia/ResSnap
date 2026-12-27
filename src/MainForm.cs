@@ -48,6 +48,7 @@ namespace ResSnap
         private Card cardA, cardB, cardHotkey, cardApps, cardSafety;
         private FlatButton btnRefresh, btnAddApp, btnRemoveApp, btnEditApp;
         private GlyphButton glyphMin, glyphClose;
+        private FlatButton btnHelp;
         private FlatCombo cbScreen, cbRes, cbHz, cbSeconds, cbLang;
         private ToggleSwitch togAuto, togRestore, togStart;
         private HotkeyBox hotkeyBox;
@@ -121,7 +122,7 @@ namespace ResSnap
             Controls.Add(lblBy);
 
             cbLang = new FlatCombo();
-            cbLang.Bounds = new Rectangle(Ui.P(238), Ui.P(10), Ui.P(140), Ui.P(30));
+            cbLang.Bounds = new Rectangle(Ui.P(216), Ui.P(10), Ui.P(126), Ui.P(30));
             cbLang.BackColor = Theme.Bg;
             for (int i = 0; i < Lang.Codes.Length; i++) cbLang.Items.Add(Lang.Names[i]);
             cbLang.SelectedIndexChanged += delegate
@@ -136,6 +137,12 @@ namespace ResSnap
                 if (displays.Count > 0) RefreshA();
             };
             Controls.Add(cbLang);
+
+            btnHelp = new FlatButton();
+            btnHelp.BackColor = Theme.Bg;
+            btnHelp.Bounds = new Rectangle(w - Ui.P(166), Ui.P(10), Ui.P(80), Ui.P(30));
+            btnHelp.Click += delegate { ShowHelp(); };
+            Controls.Add(btnHelp);
 
             glyphMin = new GlyphButton();
             glyphMin.BackColor = Theme.Bg;
@@ -422,6 +429,7 @@ namespace ResSnap
             lblSecA.Text = Lang.T("sec_a");
             lblAHint.Text = Lang.T("a_hint");
             btnRefresh.Text = Lang.T("refresh");
+            btnHelp.Text = Lang.T("help_title");
             lblSecB.Text = Lang.T("sec_b");
             lblLblScreen.Text = Lang.T("target_screen");
             lblLblRes.Text = Lang.T("res_b");
@@ -448,7 +456,6 @@ namespace ResSnap
             SetHotkeyState(hotkeyState);
             UpdateStateUI();
             Invalidate(true);
-            foreach (Control c in Controls) c.Invalidate(true);
         }
 
         private void SetHotkeyState(int state)

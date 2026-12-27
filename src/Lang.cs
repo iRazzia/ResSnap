@@ -164,6 +164,18 @@ st_app_applied={0} : {1} × {2} · {3} Hz appliqué.
 st_app_failed=Résolution refusée par Windows pour {0} (code {1}).
 st_app_restored={0} fermé : retour à {1} × {2} · {3} Hz.
 st_app_restore_failed=Impossible de restaurer la résolution après la fermeture de {0} (code {1}).
+help_title=Aide
+help_sec_a=Profil A · actuel
+help_a=La résolution et la fréquence affichées en ce moment par l'écran principal. ResSnap ne modifie pas ce profil : il suit l'écran. « Actualiser » relit les réglages actuels.
+help_sec_b=Profil B · cible
+help_b=Le réglage appliqué quand tu appuies sur le raccourci. Choisis l'écran, la résolution et la fréquence. « Personnalisée… » permet de saisir une résolution absente de la liste.
+help_sec_hotkey=Raccourci global
+help_hotkey=Cette touche bascule entre A et B, même en jeu ou en arrière-plan. Clique sur la case pour en choisir une autre (F1 à F24, ou une touche avec Ctrl, Alt, Maj ou Win). Une touche normale a besoin d'au moins un modificateur.
+help_sec_apps=Applications
+help_apps=Associe un .exe (jeu, logiciel) à une résolution. À son ouverture, ResSnap applique cette résolution ; à sa fermeture, la résolution d'avant revient. « Supprimer » retire la règle, « Modifier » change sa résolution.
+help_sec_safety=Sécurité
+help_safety=Retour automatique : après le passage en B, un compte à rebours revient à A si tu ne confirmes pas (Entrée pour garder B, Échap ou le raccourci pour revenir tout de suite). Restaurer à la fermeture : quand ResSnap se ferme, chaque écran retrouve la résolution qu'il avait à son lancement. Démarrer avec Windows : lance ResSnap en arrière-plan à l'ouverture de ta session.
+help_close=Fermer
 ";
 
         private const string En = @"
@@ -258,6 +270,18 @@ st_app_applied={0}: {1} × {2} · {3} Hz applied.
 st_app_failed=Windows refused the resolution for {0} (code {1}).
 st_app_restored={0} closed: back to {1} × {2} · {3} Hz.
 st_app_restore_failed=Cannot restore the resolution after {0} closed (code {1}).
+help_title=Help
+help_sec_a=Profile A · current
+help_a=The resolution and refresh rate the main screen uses right now. ResSnap does not change this profile: it follows the screen. “Refresh” reads the current settings again.
+help_sec_b=Profile B · target
+help_b=The setting applied when you press the hotkey. Pick the screen, the resolution and the refresh rate. “Custom…” lets you type a resolution that is not in the list.
+help_sec_hotkey=Global hotkey
+help_hotkey=This key switches between A and B, even in a game or in the background. Click the box to choose another key (F1 to F24, or a key with Ctrl, Alt, Shift or Win). A normal key needs at least one modifier.
+help_sec_apps=Applications
+help_apps=Link an .exe (game, program) to a resolution. When it opens, ResSnap applies that resolution; when it closes, the previous resolution comes back. “Remove” deletes the rule, “Edit” changes its resolution.
+help_sec_safety=Safety
+help_safety=Auto return: after switching to B, a countdown goes back to A if you do not confirm (Enter keeps B, Escape or the hotkey goes back at once). Restore on close: when ResSnap closes, every screen gets back the resolution it had when ResSnap started. Start with Windows: starts ResSnap in the background when you sign in.
+help_close=Close
 ";
 
         private const string Es = @"
@@ -352,6 +376,18 @@ st_app_applied={0}: {1} × {2} · {3} Hz aplicado.
 st_app_failed=Windows rechazó la resolución para {0} (código {1}).
 st_app_restored={0} cerrado: vuelta a {1} × {2} · {3} Hz.
 st_app_restore_failed=No se puede restaurar la resolución tras cerrar {0} (código {1}).
+help_title=Ayuda
+help_sec_a=Perfil A · actual
+help_a=La resolución y la frecuencia que usa ahora la pantalla principal. ResSnap no cambia este perfil: sigue a la pantalla. “Actualizar” vuelve a leer los ajustes actuales.
+help_sec_b=Perfil B · destino
+help_b=El ajuste que se aplica al pulsar el atajo. Elige la pantalla, la resolución y la frecuencia. “Personalizada…” permite escribir una resolución que no está en la lista.
+help_sec_hotkey=Atajo global
+help_hotkey=Esta tecla cambia entre A y B, incluso en un juego o en segundo plano. Pulsa la casilla para elegir otra tecla (F1 a F24, o una tecla con Ctrl, Alt, Mayús o Win). Una tecla normal necesita al menos un modificador.
+help_sec_apps=Aplicaciones
+help_apps=Asocia un .exe (juego, programa) a una resolución. Al abrirlo, ResSnap aplica esa resolución; al cerrarlo, vuelve la resolución anterior. “Eliminar” borra la regla, “Editar” cambia su resolución.
+help_sec_safety=Seguridad
+help_safety=Retorno automático: tras pasar a B, una cuenta atrás vuelve a A si no confirmas (Intro mantiene B, Escape o el atajo vuelven al instante). Restaurar al cerrar: al cerrar ResSnap, cada pantalla recupera la resolución que tenía al iniciarse. Iniciar con Windows: abre ResSnap en segundo plano al iniciar sesión.
+help_close=Cerrar
 ";
 
         private const string De = @"
@@ -446,6 +482,18 @@ st_app_applied={0}: {1} × {2} · {3} Hz angewendet.
 st_app_failed=Windows hat die Auflösung für {0} abgelehnt (Code {1}).
 st_app_restored={0} beendet: zurück zu {1} × {2} · {3} Hz.
 st_app_restore_failed=Auflösung nach dem Beenden von {0} kann nicht wiederhergestellt werden (Code {1}).
+help_title=Hilfe
+help_sec_a=Profil A · aktuell
+help_a=Die Auflösung und Bildwiederholrate, die der Hauptbildschirm gerade nutzt. ResSnap ändert dieses Profil nicht: es folgt dem Bildschirm. “Aktualisieren” liest die aktuellen Einstellungen neu ein.
+help_sec_b=Profil B · Ziel
+help_b=Die Einstellung, die beim Drücken des Hotkeys gilt. Wähle Bildschirm, Auflösung und Bildwiederholrate. “Benutzerdefiniert…” erlaubt eine Auflösung, die nicht in der Liste steht.
+help_sec_hotkey=Globaler Hotkey
+help_hotkey=Diese Taste wechselt zwischen A und B, auch im Spiel oder im Hintergrund. Klicke auf das Feld, um eine andere Taste zu wählen (F1 bis F24 oder eine Taste mit Strg, Alt, Umschalt oder Win). Eine normale Taste braucht mindestens einen Modifikator.
+help_sec_apps=Anwendungen
+help_apps=Verknüpfe eine .exe (Spiel, Programm) mit einer Auflösung. Beim Öffnen setzt ResSnap diese Auflösung, beim Schließen kommt die vorherige zurück. “Entfernen” löscht die Regel, “Bearbeiten” ändert ihre Auflösung.
+help_sec_safety=Sicherheit
+help_safety=Automatische Rückkehr: Nach dem Wechsel zu B führt ein Countdown zurück zu A, wenn du nicht bestätigst (Enter behält B, Escape oder der Hotkey kehren sofort zurück). Beim Schließen wiederherstellen: Wenn ResSnap endet, bekommt jeder Bildschirm die Auflösung zurück, die er beim Start hatte. Mit Windows starten: startet ResSnap beim Anmelden im Hintergrund.
+help_close=Schließen
 ";
 
         private const string Pt = @"
@@ -540,6 +588,18 @@ st_app_applied={0}: {1} × {2} · {3} Hz aplicado.
 st_app_failed=O Windows recusou a resolução para {0} (código {1}).
 st_app_restored={0} fechado: volta a {1} × {2} · {3} Hz.
 st_app_restore_failed=Não é possível restaurar a resolução após fechar {0} (código {1}).
+help_title=Ajuda
+help_sec_a=Perfil A · atual
+help_a=A resolução e a frequência que o ecrã principal usa agora. O ResSnap não altera este perfil: segue o ecrã. “Atualizar” relê as definições atuais.
+help_sec_b=Perfil B · destino
+help_b=A definição aplicada ao premir o atalho. Escolha o ecrã, a resolução e a frequência. “Personalizada…” permite escrever uma resolução que não está na lista.
+help_sec_hotkey=Atalho global
+help_hotkey=Esta tecla alterna entre A e B, mesmo num jogo ou em segundo plano. Clique na caixa para escolher outra tecla (F1 a F24, ou uma tecla com Ctrl, Alt, Shift ou Win). Uma tecla normal precisa de pelo menos um modificador.
+help_sec_apps=Aplicações
+help_apps=Associe um .exe (jogo, programa) a uma resolução. Ao abri-lo, o ResSnap aplica essa resolução; ao fechá-lo, a resolução anterior volta. “Remover” apaga a regra, “Editar” muda a resolução.
+help_sec_safety=Segurança
+help_safety=Retorno automático: após passar para B, uma contagem decrescente volta a A se não confirmar (Enter mantém B, Esc ou o atalho voltam logo). Restaurar ao fechar: quando o ResSnap fecha, cada ecrã recupera a resolução que tinha ao iniciar. Iniciar com o Windows: abre o ResSnap em segundo plano ao iniciar sessão.
+help_close=Fechar
 ";
 
         private const string It = @"
@@ -634,6 +694,18 @@ st_app_applied={0}: {1} × {2} · {3} Hz applicato.
 st_app_failed=Windows ha rifiutato la risoluzione per {0} (codice {1}).
 st_app_restored={0} chiuso: ritorno a {1} × {2} · {3} Hz.
 st_app_restore_failed=Impossibile ripristinare la risoluzione dopo la chiusura di {0} (codice {1}).
+help_title=Guida
+help_sec_a=Profilo A · attuale
+help_a=La risoluzione e la frequenza usate ora dallo schermo principale. ResSnap non modifica questo profilo: segue lo schermo. “Aggiorna” rilegge le impostazioni attuali.
+help_sec_b=Profilo B · destinazione
+help_b=L'impostazione applicata quando premi la scorciatoia. Scegli schermo, risoluzione e frequenza. “Personalizzata…” permette di scrivere una risoluzione non presente nella lista.
+help_sec_hotkey=Scorciatoia globale
+help_hotkey=Questo tasto passa da A a B, anche in gioco o in background. Clicca il riquadro per scegliere un altro tasto (da F1 a F24, o un tasto con Ctrl, Alt, Maiusc o Win). Un tasto normale richiede almeno un modificatore.
+help_sec_apps=Applicazioni
+help_apps=Collega un .exe (gioco, programma) a una risoluzione. All'apertura ResSnap applica quella risoluzione; alla chiusura torna la risoluzione precedente. “Rimuovi” elimina la regola, “Modifica” cambia la sua risoluzione.
+help_sec_safety=Sicurezza
+help_safety=Ritorno automatico: dopo il passaggio a B, un conto alla rovescia torna ad A se non confermi (Invio tiene B, Esc o la scorciatoia tornano subito). Ripristina alla chiusura: quando ResSnap si chiude, ogni schermo riprende la risoluzione che aveva all'avvio. Avvia con Windows: avvia ResSnap in background all'accesso.
+help_close=Chiudi
 ";
 
         private const string Ru = @"
@@ -728,6 +800,18 @@ st_app_applied={0}: применено {1} × {2} · {3} Hz.
 st_app_failed=Windows отклонил разрешение для {0} (код {1}).
 st_app_restored={0} закрыто: возврат к {1} × {2} · {3} Hz.
 st_app_restore_failed=Не удалось восстановить разрешение после закрытия {0} (код {1}).
+help_title=Справка
+help_sec_a=Профиль A · текущий
+help_a=Разрешение и частота, которые сейчас использует основной экран. ResSnap не меняет этот профиль: он следует за экраном. «Обновить» заново читает текущие настройки.
+help_sec_b=Профиль B · целевой
+help_b=Настройка, которая применяется при нажатии горячей клавиши. Выберите экран, разрешение и частоту. «Своё…» позволяет ввести разрешение, которого нет в списке.
+help_sec_hotkey=Глобальная горячая клавиша
+help_hotkey=Эта клавиша переключает A и B, даже в игре или в фоне. Нажмите на поле, чтобы выбрать другую клавишу (F1–F24 или клавиша с Ctrl, Alt, Shift или Win). Для обычной клавиши нужен хотя бы один модификатор.
+help_sec_apps=Приложения
+help_apps=Свяжите .exe (игру, программу) с разрешением. При запуске ResSnap применяет это разрешение, при закрытии возвращается прежнее. «Удалить» убирает правило, «Изменить» меняет его разрешение.
+help_sec_safety=Безопасность
+help_safety=Автовозврат: после перехода на B обратный отсчёт вернёт A, если не подтвердить (Enter оставляет B, Esc или горячая клавиша возвращают сразу). Восстановление при закрытии: когда ResSnap закрывается, каждый экран получает разрешение, которое было при его запуске. Запуск с Windows: запускает ResSnap в фоне при входе в систему.
+help_close=Закрыть
 ";
 
         private const string Zh = @"
@@ -822,6 +906,18 @@ st_app_applied={0}：已应用 {1} × {2} · {3} Hz。
 st_app_failed=Windows 拒绝了 {0} 的分辨率（代码 {1}）。
 st_app_restored={0} 已关闭：恢复到 {1} × {2} · {3} Hz。
 st_app_restore_failed=无法在 {0} 关闭后恢复分辨率（代码 {1}）。
+help_title=帮助
+help_sec_a=配置 A · 当前
+help_a=主屏幕当前正在使用的分辨率和刷新率。ResSnap 不会修改此配置：它跟随屏幕。「刷新」会重新读取当前设置。
+help_sec_b=配置 B · 目标
+help_b=按下快捷键时应用的设置。选择屏幕、分辨率和刷新率。「自定义…」可以输入列表中不存在的分辨率。
+help_sec_hotkey=全局快捷键
+help_hotkey=此键在 A 和 B 之间切换，在游戏中或后台也有效。点击方框可选择其他按键（F1 至 F24，或带 Ctrl、Alt、Shift、Win 的按键）。普通按键至少需要一个修饰键。
+help_sec_apps=应用程序
+help_apps=将 .exe（游戏、程序）关联到一个分辨率。打开时 ResSnap 应用该分辨率，关闭时恢复之前的分辨率。「删除」移除规则，「修改」更改其分辨率。
+help_sec_safety=安全
+help_safety=自动返回：切换到 B 后，如不确认，倒计时会返回 A（Enter 保留 B，Esc 或快捷键立即返回）。关闭时恢复：ResSnap 关闭时，每个屏幕恢复启动时的分辨率。随 Windows 启动：登录时在后台启动 ResSnap。
+help_close=关闭
 ";
 
         private const string Ja = @"
@@ -916,6 +1012,18 @@ st_app_applied={0}：{1} × {2} · {3} Hz を適用しました。
 st_app_failed={0} の解像度が Windows に拒否されました（コード {1}）。
 st_app_restored={0} を終了：{1} × {2} · {3} Hz に戻りました。
 st_app_restore_failed={0} の終了後に解像度を復元できません（コード {1}）。
+help_title=ヘルプ
+help_sec_a=プロファイル A · 現在
+help_a=メイン画面が今使っている解像度とリフレッシュレートです。ResSnap はこのプロファイルを変更せず、画面に合わせます。「更新」で現在の設定を読み直します。
+help_sec_b=プロファイル B · 切り替え先
+help_b=ホットキーを押したときに適用される設定です。画面、解像度、リフレッシュレートを選びます。「カスタム…」で一覧にない解像度を入力できます。
+help_sec_hotkey=グローバルホットキー
+help_hotkey=このキーで A と B を切り替えます。ゲーム中やバックグラウンドでも動きます。枠をクリックして別のキーを選びます（F1〜F24、または Ctrl・Alt・Shift・Win と組み合わせたキー）。通常のキーには修飾キーが最低 1 つ必要です。
+help_sec_apps=アプリケーション
+help_apps=.exe（ゲームやソフト）に解像度を紐付けます。開くとその解像度を適用し、閉じると元の解像度に戻ります。「削除」でルールを消し、「変更」で解像度を変えます。
+help_sec_safety=安全
+help_safety=自動で戻る：B に切り替えた後、確認しないとカウントダウンで A に戻ります（Enter で B を維持、Esc またはホットキーですぐ戻る）。終了時に復元：ResSnap を閉じると、各画面は起動時の解像度に戻ります。Windows と一緒に起動：サインイン時にバックグラウンドで起動します。
+help_close=閉じる
 ";
     }
 }

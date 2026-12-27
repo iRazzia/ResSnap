@@ -58,6 +58,17 @@ namespace ResSnap
         public int W, H, Hz;
         public bool Primary;
         public override string ToString() { return Name; }
+        public DisplayInfo Copy()
+        {
+            DisplayInfo c = new DisplayInfo();
+            c.Device = Device;
+            c.Name = Name;
+            c.W = W;
+            c.H = H;
+            c.Hz = Hz;
+            c.Primary = Primary;
+            return c;
+        }
     }
 
     public class ModeInfo
@@ -251,14 +262,8 @@ namespace ResSnap
 
         public static bool IsCurrentMode(string device, int w, int h, int hz)
         {
-            try
-            {
-                DEVMODE dm = new DEVMODE();
-                dm.dmSize = (short)Marshal.SizeOf(typeof(DEVMODE));
-                if (!EnumDisplaySettingsEx(device, ENUM_CURRENT_SETTINGS, ref dm, 0)) return false;
-                return dm.dmPelsWidth == w && dm.dmPelsHeight == h && dm.dmDisplayFrequency == hz;
-            }
-            catch { return false; }
+            ModeInfo m = GetCurrentMode(device);
+            return m != null && m.W == w && m.H == h && m.Hz == hz;
         }
 
         public static int ChangeMode(string device, int w, int h, int hz)

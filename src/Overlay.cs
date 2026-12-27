@@ -28,7 +28,6 @@ namespace ResSnap
 
             btnKeep = new FlatButton();
             btnKeep.Kind = FlatButton.Style.Primary;
-            btnKeep.Text = "Garder B  (Entrée)";
             btnKeep.BackColor = Theme.Card;
             btnKeep.Bounds = new Rectangle(Ui.P(24), Ui.P(96), Ui.P(180), Ui.P(34));
             btnKeep.Click += delegate { if (KeepClicked != null) KeepClicked(this, EventArgs.Empty); };
@@ -36,18 +35,11 @@ namespace ResSnap
 
             btnRevert = new FlatButton();
             btnRevert.Kind = FlatButton.Style.Secondary;
-            btnRevert.Text = "Revenir à A  (Échap)";
             btnRevert.BackColor = Theme.Card;
             btnRevert.Bounds = new Rectangle(Ui.P(214), Ui.P(96), Ui.P(192), Ui.P(34));
             btnRevert.Click += delegate { if (RevertClicked != null) RevertClicked(this, EventArgs.Empty); };
             Controls.Add(btnRevert);
-
-            KeyPreview = true;
-            KeyDown += delegate(object s, KeyEventArgs e)
-            {
-                if (e.KeyCode == Keys.Escape) { if (RevertClicked != null) RevertClicked(this, EventArgs.Empty); }
-                else if (e.KeyCode == Keys.Enter) { if (KeepClicked != null) KeepClicked(this, EventArgs.Empty); }
-            };
+            // Enter and Escape are handled by the keyboard hook (this window never takes focus).
         }
 
         protected override bool ShowWithoutActivation { get { return true; } }
