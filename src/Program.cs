@@ -6,8 +6,8 @@ using System.Windows.Forms;
 [assembly: AssemblyDescription("Outil communautaire pour basculer entre deux réglages d'écran")]
 [assembly: AssemblyProduct("ResSnap")]
 [assembly: AssemblyCompany("Razzia")]
-[assembly: AssemblyVersion("1.1.2.0")]
-[assembly: AssemblyFileVersion("1.1.2.0")]
+[assembly: AssemblyVersion("1.1.3.0")]
+[assembly: AssemblyFileVersion("1.1.3.0")]
 
 namespace ResSnap
 {

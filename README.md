@@ -12,6 +12,8 @@
 
 ---
 
+Fait par **Razzia**.
+
 **ResSnap** est un petit outil communautaire Windows pour passer d'un réglage d'écran à un autre en un raccourci clavier (par exemple 1920 × 1080 @ 400 Hz ↔ 1440 × 1080 @ 360 Hz).
 
 ## Fonctions
