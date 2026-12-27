@@ -39,7 +39,7 @@ namespace ResSnap
         private ToolStripMenuItem trayOpen, trayQuit;
         private bool startHidden;
 
-        private Label lblTitle, lblBy, lblFooter, lblADisplay, lblAValue, lblAHint, lblSecA;
+        private Label lblTitle, lblFooter, lblADisplay, lblAValue, lblAHint, lblSecA;
         private Label lblSecB, lblLblScreen, lblLblRes, lblLblHz, lblBHint;
         private Label lblHotkeyState, lblHotkeyHint, lblHotkeyHint2, lblSecHotkey;
         private Label lblSecApps, lblAppsHint, lblSecSafety;
@@ -110,16 +110,6 @@ namespace ResSnap
             lblTitle.Location = new Point(Ui.P(50), Ui.P(12));
             lblTitle.MouseDown += DragStart;
             Controls.Add(lblTitle);
-
-            lblBy = new Label();
-            lblBy.Text = "By Razzia";
-            lblBy.Font = new Font("Segoe UI", 8.5f);
-            lblBy.ForeColor = Theme.Muted;
-            lblBy.BackColor = Theme.Bg;
-            lblBy.AutoSize = true;
-            lblBy.Location = new Point(Ui.P(138), Ui.P(21));
-            lblBy.MouseDown += DragStart;
-            Controls.Add(lblBy);
 
             cbLang = new FlatCombo();
             cbLang.Bounds = new Rectangle(Ui.P(216), Ui.P(10), Ui.P(126), Ui.P(30));

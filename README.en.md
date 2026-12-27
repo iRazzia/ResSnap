@@ -14,8 +14,6 @@
 
 **ResSnap** is a small community Windows tool that switches from one screen setting to another with a keyboard shortcut (for example 1920 × 1080 @ 400 Hz ↔ 1440 × 1080 @ 360 Hz).
 
-Made by **Razzia**.
-
 ## Features
 
 - Two profiles: **A** (current screen resolution and refresh rate) and **B** (chosen screen, resolution and refresh rate).
