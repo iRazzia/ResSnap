@@ -330,14 +330,10 @@ namespace ResSnap
                 if (bm != null) { defW = bm.W; defH = bm.H; defHz = bm.Hz; }
             }
             string exe;
-            using (OpenFileDialog dlg = new OpenFileDialog())
+            using (AppPickerDialog dlg = new AppPickerDialog())
             {
-                dlg.Title = Lang.T("apps_pick_title");
-                dlg.Filter = Lang.T("apps_pick_filter");
-                dlg.CheckFileExists = true;
-                try { dlg.InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles); } catch { }
                 if (dlg.ShowDialog(this) != DialogResult.OK) return;
-                exe = Path.GetFileName(dlg.FileName);
+                exe = dlg.SelectedExe;
             }
             if (string.IsNullOrEmpty(exe)) return;
             AppRule rule = cfg.Apps.Find(delegate(AppRule r) { return string.Equals(r.Exe, exe, StringComparison.OrdinalIgnoreCase); });
@@ -427,6 +423,9 @@ namespace ResSnap
                 if (now && !before) ApplyAppRule(r);
                 else if (!now && before) RestoreAppMode(r.Exe, r.Device);
             }
+            // Poll faster while a rule is applied, so the mode comes back as soon as the app closes.
+            int wanted = appPrevModes.Count > 0 ? 200 : 500;
+            if (appTimer.Interval != wanted) appTimer.Interval = wanted;
         }
 
         private void ApplyAppRule(AppRule r)

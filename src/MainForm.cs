@@ -72,7 +72,7 @@ namespace ResSnap
             try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { }
             confirmTimer.Interval = 100;
             confirmTimer.Tick += ConfirmTick;
-            appTimer.Interval = 1500;
+            appTimer.Interval = 500;
             appTimer.Tick += AppTick;
             BuildUi();
         }

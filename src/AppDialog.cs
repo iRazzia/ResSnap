@@ -17,10 +17,10 @@ namespace ResSnap
         public override string ToString() { return text ?? Lang.T("res_custom"); }
     }
 
-    // Modal dialog to pick a resolution (preset from the display modes or custom values).
+    // Modal dialog to pick a resolution and refresh rate (presets from the display modes or custom values).
     public class ResolutionDialog : Form
     {
-        private FlatCombo cbPreset;
+        private FlatCombo cbPreset, cbHzPick;
         private TextBox tbW, tbH, tbHz;
         private FlatButton btnOk, btnCancel;
         private Label lblError;
@@ -53,6 +53,10 @@ namespace ResSnap
             lblPreset.Location = new Point(Ui.P(18), Ui.P(50));
             Controls.Add(lblPreset);
 
+            Label lblHzPick = MakeLabel(Lang.T("dlg_hz_list"), 8.5f, false, Theme.Muted);
+            lblHzPick.Location = new Point(Ui.P(240), Ui.P(50));
+            Controls.Add(lblHzPick);
+
             foreach (ModeInfo m in modes)
             {
                 Size s = new Size(m.W, m.H);
@@ -69,29 +73,18 @@ namespace ResSnap
 
             cbPreset = new FlatCombo();
             cbPreset.BackColor = Theme.Bg;
-            cbPreset.Bounds = new Rectangle(Ui.P(18), Ui.P(68), Ui.P(348), Ui.P(32));
+            cbPreset.Bounds = new Rectangle(Ui.P(18), Ui.P(68), Ui.P(212), Ui.P(32));
             foreach (Size s in presets) cbPreset.Items.Add(s.Width + " × " + s.Height);
-            cbPreset.SelectedIndexChanged += delegate
-            {
-                if (filling) return;
-                int i = cbPreset.SelectedIndex;
-                if (i < 0 || i >= presets.Count) return;
-                Size s = presets[i];
-                filling = true;
-                tbW.Text = s.Width.ToString();
-                tbH.Text = s.Height.ToString();
-                int bestHz = 0;
-                foreach (ModeInfo m in modes)
-                    if (m.W == s.Width && m.H == s.Height && m.Hz > bestHz) bestHz = m.Hz;
-                if (bestHz > 0) tbHz.Text = bestHz.ToString();
-                filling = false;
-                lblError.Text = "";
-            };
             Controls.Add(cbPreset);
 
-            AddField(Lang.T("dlg_w"), Ui.P(18), Ui.P(104), Ui.P(104), out tbW);
-            AddField(Lang.T("dlg_h"), Ui.P(132), Ui.P(104), Ui.P(104), out tbH);
-            AddField(Lang.T("dlg_hz"), Ui.P(246), Ui.P(120), Ui.P(120), out tbHz);
+            cbHzPick = new FlatCombo();
+            cbHzPick.BackColor = Theme.Bg;
+            cbHzPick.Bounds = new Rectangle(Ui.P(240), Ui.P(68), Ui.P(126), Ui.P(32));
+            Controls.Add(cbHzPick);
+
+            AddField(Lang.T("dlg_w"), Ui.P(18), Ui.P(18), Ui.P(104), out tbW);
+            AddField(Lang.T("dlg_h"), Ui.P(132), Ui.P(132), Ui.P(104), out tbH);
+            AddField(Lang.T("dlg_hz"), Ui.P(246), Ui.P(246), Ui.P(120), out tbHz);
 
             Label lblNote = MakeLabel(Lang.T("dlg_note"), 8f, false, Theme.Muted);
             lblNote.Location = new Point(Ui.P(18), Ui.P(170));
@@ -116,12 +109,59 @@ namespace ResSnap
             btnOk.Click += delegate { TryAccept(); };
             Controls.Add(btnOk);
 
+            cbPreset.SelectedIndexChanged += delegate
+            {
+                if (filling) return;
+                int i = cbPreset.SelectedIndex;
+                if (i < 0 || i >= presets.Count) return;
+                Size s = presets[i];
+                filling = true;
+                tbW.Text = s.Width.ToString();
+                tbH.Text = s.Height.ToString();
+                filling = false;
+                FillHzList(s.Width, s.Height, ParseInt(tbHz.Text));
+                lblError.Text = "";
+            };
+            cbHzPick.SelectedIndexChanged += delegate
+            {
+                if (filling) return;
+                int v = ParseHzItem(cbHzPick.SelectedItem);
+                if (v <= 0) return;
+                filling = true;
+                tbHz.Text = v.ToString();
+                filling = false;
+                lblError.Text = "";
+            };
+            tbW.TextChanged += delegate
+            {
+                if (filling) return;
+                lblError.Text = "";
+                int w2 = ParseInt(tbW.Text), h2 = ParseInt(tbH.Text);
+                SelectPresetFor(w2, h2);
+                FillHzList(w2, h2, ParseInt(tbHz.Text));
+            };
+            tbH.TextChanged += delegate
+            {
+                if (filling) return;
+                lblError.Text = "";
+                int w2 = ParseInt(tbW.Text), h2 = ParseInt(tbH.Text);
+                SelectPresetFor(w2, h2);
+                FillHzList(w2, h2, ParseInt(tbHz.Text));
+            };
+            tbHz.TextChanged += delegate
+            {
+                if (filling) return;
+                lblError.Text = "";
+                SelectHzFor(ParseInt(tbHz.Text));
+            };
+
             filling = true;
             tbW.Text = w > 0 ? w.ToString() : "";
             tbH.Text = h > 0 ? h.ToString() : "";
             tbHz.Text = hz > 0 ? hz.ToString() : "";
             filling = false;
             SelectPresetFor(w, h);
+            FillHzList(w, h, hz);
 
             KeyDown += delegate(object s, KeyEventArgs e)
             {
@@ -153,12 +193,6 @@ namespace ResSnap
             box.Font = new Font("Segoe UI", 10f);
             box.TextAlign = HorizontalAlignment.Center;
             box.Bounds = new Rectangle(boxX, Ui.P(136), boxW, Ui.P(26));
-            box.TextChanged += delegate
-            {
-                if (filling) return;
-                lblError.Text = "";
-                SelectPresetFor(ParseInt(tbW.Text), ParseInt(tbH.Text));
-            };
             Controls.Add(box);
         }
 
@@ -169,10 +203,59 @@ namespace ResSnap
             return v;
         }
 
+        private static int ParseHzItem(object item)
+        {
+            if (item == null) return -1;
+            return ParseInt(item.ToString().Replace(" Hz", ""));
+        }
+
         private void SelectPresetFor(int w, int h)
         {
+            if (w <= 0 || h <= 0) return;
             int idx = presets.IndexOf(new Size(w, h));
+            filling = true;
             cbPreset.SelectedIndex = idx;
+            filling = false;
+        }
+
+        // Available refresh rates for a resolution, highest first. Only modes reported by the display are listed.
+        private void FillHzList(int w, int h, int preferredHz)
+        {
+            List<int> hzs = new List<int>();
+            if (w > 0 && h > 0)
+            {
+                foreach (ModeInfo m in modes)
+                    if (m.W == w && m.H == h && !hzs.Contains(m.Hz)) hzs.Add(m.Hz);
+            }
+            hzs.Sort(delegate(int a, int b) { return b.CompareTo(a); });
+            filling = true;
+            cbHzPick.Items.Clear();
+            foreach (int z in hzs) cbHzPick.Items.Add(z + " Hz");
+            if (hzs.Count > 0)
+            {
+                int idx = hzs.IndexOf(preferredHz);
+                if (idx < 0) idx = 0;
+                cbHzPick.SelectedIndex = idx;
+                tbHz.Text = hzs[idx].ToString();
+            }
+            else
+            {
+                cbHzPick.SelectedIndex = -1;
+            }
+            cbHzPick.Invalidate();
+            filling = false;
+        }
+
+        private void SelectHzFor(int hz)
+        {
+            int idx = -1;
+            if (hz > 0)
+            {
+                for (int i = 0; i < cbHzPick.Items.Count; i++)
+                    if (ParseHzItem(cbHzPick.Items[i]) == hz) { idx = i; break; }
+            }
+            cbHzPick.SelectedIndex = idx;
+            cbHzPick.Invalidate();
         }
 
         private void TryAccept()

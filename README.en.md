@@ -20,7 +20,8 @@ Made by **Razzia**.
 
 - Two profiles: **A** (current screen resolution and refresh rate) and **B** (chosen screen, resolution and refresh rate).
 - Global keyboard shortcut (default `F8`), editable, works in games and in the background.
-- Linked applications: bind an `.exe` on the PC to a resolution. When that program starts, ResSnap applies it; when it closes, the previous resolution comes back.
+- Linked applications: bind an `.exe` on the PC (list of open applications or disk browse) to a resolution. When that program starts, ResSnap applies it; when it closes, the previous resolution comes back quickly.
+- Refresh rate choice: the resolution window of an `.exe` lists the refresh rates available for the chosen resolution on the monitor, in addition to custom values.
 - Custom resolutions: type your own width, height and refresh rate, for profile B or for an `.exe`.
 - Interface in 9 languages: French, English, Spanish, German, Portuguese, Italian, Russian, Chinese and Japanese. Pick the language at the top of the window.
 - **Help** button at the top of the window: explains every section (profiles, hotkey, applications, safety) in the chosen language.
@@ -36,7 +37,7 @@ Made by **Razzia**.
 1. Download `ResSnap.exe` from the **Releases** page.
 2. Run it. Windows may show a SmartScreen warning because the exe is not signed: click **More info** then **Run anyway**.
 3. Pick profile B (screen, resolution, refresh rate) and change the shortcut if you want.
-4. To make a program apply a resolution when it starts, click **Add an .exe**, choose the program then its resolution. **Edit** changes the resolution, **Remove** deletes the rule.
+4. To make a program apply a resolution when it starts, click **Add an .exe**, choose the program from the list of open applications (or **Browse**), then pick its resolution and refresh rate. **Edit** changes the resolution, **Remove** deletes the rule.
 5. Press the shortcut: the screen switches to B. Confirm to keep B, or let the timer bring A back.
 
 No installation, no driver, no network connection. The app only writes its own settings, the Windows startup key, a Start Menu shortcut and the App Paths entry.
@@ -67,7 +68,8 @@ The result is `dist/ResSnap.exe`.
 | `src/MainForm.Logic.cs` | A ↔ B logic, confirmation, shortcut |
 | `src/Controls.cs`, `src/FlatCombo.cs` | Theme and hand-drawn controls |
 | `src/Overlay.cs` | Confirmation window |
-| `src/AppDialog.cs` | Resolution dialog (presets and custom values) |
+| `src/AppDialog.cs` | Resolution dialog (presets, Hz list and custom values) |
+| `src/AppPickerDialog.cs` | Application picker (open applications or browse) |
 | `src/HelpDialog.cs` | Help window |
 | `src/app.manifest` | DPI declaration |
 | `tools/` | Build script and icon generator |
